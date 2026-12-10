@@ -11,8 +11,8 @@ use super::*;
 use bevy::input_focus::InputFocus;
 use bevy::picking::hover::Hovered;
 use bevy::text::{EditableText, EditableTextFilter, FontSource, TextCursorStyle};
-use bevy::ui::widget::TextScroll;
 use bevy::ui_widgets::SelectAllOnFocus;
+use bevy::ui_widgets::TextInput;
 use bevy::window::{CursorIcon, PrimaryWindow, SystemCursorIcon};
 
 const INPUT_HEIGHT: f32 = 56.0;
@@ -474,10 +474,8 @@ fn setup_text_edit_input(
             // wrapping every character onto its own empty line.
             TextLayout::no_wrap(),
             TextCursorStyle::default(),
-            // `bevy_ui_widgets`' own click-to-focus observer queries this non-optionally; without
-            // it the query fails and the observer returns before ever calling `InputFocus::set`,
-            // so clicking the field never actually focuses it.
-            TextScroll::default(),
+            // `bevy_ui_widgets` pointer/keyboard observers only match entities with this marker
+            TextInput,
             TextFont {
                 font: FontSource::Handle(asset_server.load(fonts::REGULAR)),
                 font_size: FontSize::Px(TEXT_SIZE),

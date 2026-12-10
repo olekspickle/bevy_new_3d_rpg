@@ -78,6 +78,6 @@ fn start_main_menu_music(
 }
 
 #[cfg(not(feature = "web"))]
-fn exit_app(_: On<Pointer<Click>>, mut app_exit: MessageWriter<AppExit>) {
+fn exit_app(_: On<PointerClick>, mut app_exit: MessageWriter<AppExit>) {
     app_exit.write(AppExit::Success);
 }

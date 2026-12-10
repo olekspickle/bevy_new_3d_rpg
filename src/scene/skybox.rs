@@ -47,7 +47,7 @@ pub fn add_skybox_to_camera(
     // scene rather than forced through `bsn!`.
     commands
         .spawn_scene(bsn! {
-            directional_light()
+            @directional_light()
             Sun
             DirectionalLight {
                 color: {colors::SUN},
@@ -62,7 +62,7 @@ pub fn add_skybox_to_camera(
 
     commands
         .spawn_scene(bsn! {
-            directional_light()
+            @directional_light()
             Moon
             DirectionalLight {
                 color: {colors::MOON},

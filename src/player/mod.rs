@@ -146,7 +146,7 @@ pub fn spawn_player(
 }
 
 fn player_post_spawn(
-    on: On<Add, Player>,
+    on: On<Add<Player>>,
     mut players: Query<&mut Player>,
     // mut commands: &mut Commands,
 ) {

@@ -1,11 +1,10 @@
-#import bevy_pbr::mesh_view_bindings::view
-#import bevy_pbr::forward_io::VertexOutput
+import bevy_pbr::render::forward_io::VertexOutput;
 
 struct CosmicSphereMaterial {
     time: f32,
 }
 
-@group(#{MATERIAL_BIND_GROUP}) @binding(100)
+@group(constants::MATERIAL_BIND_GROUP) @binding(100)
 var<uniform> material: CosmicSphereMaterial;
 
 fn hash3(p: vec3<f32>) -> f32 {

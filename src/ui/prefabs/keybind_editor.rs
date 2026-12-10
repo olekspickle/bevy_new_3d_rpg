@@ -78,8 +78,8 @@ fn binding_slot_btn(action: KeybindAction, index: usize, binding: Binding) -> im
 fn begin_rebind(
     action: KeybindAction,
     index: usize,
-) -> impl Fn(On<Pointer<Click>>, ResMut<RebindCapture>) + Clone {
-    move |_: On<Pointer<Click>>, mut capture: ResMut<RebindCapture>| {
+) -> impl Fn(On<PointerClick>, ResMut<RebindCapture>) + Clone {
+    move |_: On<PointerClick>, mut capture: ResMut<RebindCapture>| {
         capture.slot = Some((action, index));
         capture.armed = false;
     }

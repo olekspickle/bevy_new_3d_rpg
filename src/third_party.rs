@@ -1,4 +1,4 @@
-use avian3d::prelude::PhysicsPlugins;
+use avian3d::prelude::{BodySizeMetrics, PhysicsPlugins};
 use bevy::prelude::*;
 use bevy_ahoy::prelude::*;
 // use bevy_fix_cursor_unlock_web::prelude::*;
@@ -27,7 +27,9 @@ pub fn plugin(app: &mut App) {
         SprinklesPlugin,
         AhoyPlugins::default(),
         EntropyPlugin::<WyRand>::with_seed(seed.to_ne_bytes()),
-    ));
+    ))
+    // avian 0.8 derives Reflect but misses #[reflect(Component)]; world assets need it
+    .register_type_data::<BodySizeMetrics, ReflectComponent>();
 
     #[cfg(feature = "third_person")]
     app.add_plugins(ThirdPersonCameraPlugin).configure_sets(

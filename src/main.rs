@@ -103,7 +103,10 @@ fn main() {
         |error, _main_world, _render_world| match error.ty {
             ErrorType::DeviceLost => RenderErrorPolicy::Recover(default()),
             ErrorType::OutOfMemory => RenderErrorPolicy::StopRendering,
-            ErrorType::Validation => RenderErrorPolicy::Ignore,
+            ErrorType::Validation => {
+                error!("wgpu validation error: {}", error.description);
+                RenderErrorPolicy::Ignore
+            }
             ErrorType::Internal => panic!(),
         },
     ));

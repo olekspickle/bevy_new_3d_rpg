@@ -91,7 +91,7 @@ pub fn showcase_panel(textures: &Textures) -> impl Bundle + use<> {
     )
 }
 
-fn noop_click(_: On<Pointer<Click>>) {}
+fn noop_click(_: On<PointerClick>) {}
 fn noop_checkbox(_: On<bevy::ui_widgets::ValueChange<bool>>) {}
 fn noop_slider(_: On<bevy::ui_widgets::ValueChange<f32>>) {}
 

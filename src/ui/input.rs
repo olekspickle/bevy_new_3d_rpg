@@ -60,43 +60,36 @@ pub(crate) struct ModalInput;
 
 impl ModalInput {
     fn on_add(mut world: DeferredWorld, ctx: HookContext) {
-        world
-            .commands()
-            .entity(ctx.entity)
-            .insert(actions!(ModalInput[
-                (
-                    Action::<CycleTab>::new(),
-                    bindings![KeyCode::Tab, GamepadButton::RightTrigger],
-                ),
-                (
-                    Action::<CycleTabBack>::new(),
-                    ActionSettings {
-                        consume_input: true,
-                        ..Default::default()
-                    },
-                    bindings![
-                        (KeyCode::Tab).with_mod_keys(ModKeys::SHIFT),
-                        GamepadButton::LeftTrigger
-                    ],
-                ),
-                (
-                    Action::<NavigateModal>::new(),
+        world.commands().entity(ctx.entity).apply_scene(bsn! {
+            Actions<ModalInput> [
+                Action<CycleTab>::new()
+                Bindings [Binding(KeyCode::Tab) -- Binding(GamepadButton::RightTrigger)]
+                --
+                Action<CycleTabBack>::new()
+                ActionSettings { consume_input: true }
+                Bindings [
+                    Binding({KeyCode::Tab.with_mod_keys(ModKeys::SHIFT)})
+                    --
+                    Binding(GamepadButton::LeftTrigger)
+                ]
+                --
+                Action<NavigateModal>::new()
+                Bindings [
                     // screen y grows downward
-                    Bindings::spawn(Axial::right_stick().with((DeadZone::default(), Negate::y()))),
-                ),
-                (
-                    Action::<Select>::new(),
-                    bindings![GamepadButton::South],
-                ),
-                (
-                    Action::<Escape>::new(),
-                    ActionSettings {
-                        require_reset: true,
-                        ..Default::default()
-                    },
-                    bindings![KeyCode::Escape, GamepadButton::East],
-                )
-            ]));
+                    {preset::axial::new(
+                        (GamepadAxis::RightStickX, DeadZone::default(), Negate::y()),
+                        (GamepadAxis::RightStickY, DeadZone::default(), Negate::y())
+                    )}
+                ]
+                --
+                Action<Select>::new()
+                Bindings [Binding(GamepadButton::South)]
+                --
+                Action<Escape>::new()
+                ActionSettings { require_reset: true }
+                Bindings [Binding(KeyCode::Escape) -- Binding(GamepadButton::East)]
+            ]
+        });
     }
 }
 

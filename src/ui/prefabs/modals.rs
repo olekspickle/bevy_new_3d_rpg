@@ -1,10 +1,10 @@
 use super::*;
 
-pub fn click_to_menu(_: On<Pointer<Click>>, mut commands: Commands) {
+pub fn click_to_menu(_: On<PointerClick>, mut commands: Commands) {
     commands.trigger(GoTo(Screen::Title));
 }
 pub fn click_spawn_settings(
-    on: On<Pointer<Click>>,
+    on: On<PointerClick>,
     settings: Res<Settings>,
     cfg: Res<Config>,
     mut commands: Commands,

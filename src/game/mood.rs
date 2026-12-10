@@ -170,7 +170,7 @@ impl FromIterator<(Mood, Entity)> for MusicPlaybacks {
 
 impl MusicPlaybacks {
     fn track_entity(
-        on: On<Add, SamplePlayer>,
+        on: On<Add<SamplePlayer>>,
         moods: Query<&Mood>,
         mut music_pbs: ResMut<MusicPlaybacks>,
     ) {
@@ -183,7 +183,7 @@ impl MusicPlaybacks {
     /// When [`SamplePlayer`] finishes playing, it spawnes next track in the playlist and
     /// inserts new entity to the [`MusicPlaybacks`] resource for the corresponding mood
     fn keep_playlist_playing(
-        on: On<Despawn, SamplePlayer>,
+        on: On<Despawn<SamplePlayer>>,
         settings: Res<Settings>,
         mood: Res<State<Mood>>,
         mut commands: Commands,

@@ -135,7 +135,7 @@ fn world_inspector(world: &mut World) {
                 .layer_id(egui::LayerId::background())
                 .max_rect(ctx.viewport_rect()),
         );
-        egui::CentralPanel::default().show_inside(&mut viewport_ui, contents);
+        egui::CentralPanel::default().show(&mut viewport_ui, contents);
     } else {
         egui::Window::new("World Inspector").show(ctx, contents);
     }

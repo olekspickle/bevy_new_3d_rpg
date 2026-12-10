@@ -33,7 +33,7 @@
 //! }
 //!
 //! fn play_music(
-//!     _: On<Pointer<Click>>,
+//!     _: On<PointerClick>,
 //!     playing: Query<(), (With<MusicPool>, With<SamplePlayer>)>,
 //!     mut commands: Commands,
 //!     server: Res<AssetServer>,
@@ -50,7 +50,7 @@
 //!     ));
 //! }
 //!
-//! fn play_sfx(_: On<Pointer<Click>>, mut commands: Commands, server: Res<AssetServer>) {
+//! fn play_sfx(_: On<PointerClick>, mut commands: Commands, server: Res<AssetServer>) {
 //!     let source = server.load("caw.ogg");
 //!     // The default pool is routed to the `SoundEffectsBus`, so we don't
 //!     // need to include any special markers for sound effects.

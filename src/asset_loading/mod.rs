@@ -157,7 +157,7 @@ pub struct Particles {
 pub(crate) struct ShaderAssets {
     #[asset(path = "shaders/alpha_pattern.wgsl")]
     alpha_pattern: Handle<Shader>,
-    #[asset(path = "shaders/cosmic_v2.wgsl")]
+    #[asset(path = "shaders/cosmic_v2.wesl")]
     cosmic_sphere: Handle<Shader>,
 }
 

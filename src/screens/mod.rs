@@ -96,7 +96,7 @@ pub struct Back {
 }
 
 pub fn click_go_to(
-    on: On<Pointer<Click>>,
+    on: On<PointerClick>,
     screens: Query<&Screen>,
     parent_q: Query<&ChildOf>,
     mut commands: Commands,

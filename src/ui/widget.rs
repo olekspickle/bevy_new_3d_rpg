@@ -86,11 +86,10 @@ pub fn header(opts: impl Into<Props>) -> impl Bundle {
 }
 
 // A regular wide button with text and an action defined as an [`Observer`].
-pub fn btn_big<E, B, M, I>(opts: impl Into<Props>, action: I) -> impl Bundle
+pub fn btn_big<E, M, I>(opts: impl Into<Props>, action: I) -> impl Bundle
 where
-    E: EntityEvent,
-    B: Bundle,
-    I: IntoObserverSystem<E, B, M>,
+    E: EventPattern<Event: EntityEvent>,
+    I: IntoObserverSystem<E, M>,
 {
     let opts: Props = opts.into();
     let new_node = Node {
@@ -106,11 +105,10 @@ where
 }
 
 // A small square button with text and an action defined as an [`Observer`].
-pub fn btn_small<E, B, M, I>(opts: impl Into<Props>, action: I) -> impl Bundle
+pub fn btn_small<E, M, I>(opts: impl Into<Props>, action: I) -> impl Bundle
 where
-    E: EntityEvent,
-    B: Bundle,
-    I: IntoObserverSystem<E, B, M>,
+    E: EventPattern<Event: EntityEvent>,
+    I: IntoObserverSystem<E, M>,
 {
     let opts: Props = opts.into();
     let new_node = Node {
@@ -127,11 +125,10 @@ where
 
 /// A simple button with text and an action defined as an [`Observer`]. The button's layout is provided by `button_bundle`.
 /// Background color is set by [`PaletteSet`]
-pub fn btn<E, B, M, I>(opts: impl Into<Props>, action: I) -> impl Bundle
+pub fn btn<E, M, I>(opts: impl Into<Props>, action: I) -> impl Bundle
 where
-    E: EntityEvent,
-    B: Bundle,
-    I: IntoObserverSystem<E, B, M>,
+    E: EventPattern<Event: EntityEvent>,
+    I: IntoObserverSystem<E, M>,
 {
     let mut opts: Props = opts.into();
     let action = IntoObserverSystem::into_system(action);
@@ -170,11 +167,10 @@ where
 /// hover/press feedback (not `bevy_feathers`). `action` is called with the new boolean value
 /// whenever the checkbox is toggled (click or keyboard); the checkmark visual and the
 /// `Checked` component are kept in sync internally.
-pub fn checkbox<E, B, M, I>(checked: bool, action: I) -> impl Bundle
+pub fn checkbox<E, M, I>(checked: bool, action: I) -> impl Bundle
 where
-    E: EntityEvent,
-    B: Bundle,
-    I: IntoObserverSystem<E, B, M>,
+    E: EventPattern<Event: EntityEvent>,
+    I: IntoObserverSystem<E, M>,
 {
     // Spawning the interactive entity as a child and attaching `action` via `.observe(...)`
     // scopes the observer to that one entity, same as `btn()` below.
@@ -256,7 +252,7 @@ fn checkbox_visual_update(
 /// showing the current value, styled with this project's own [`PaletteSet`] (not
 /// `bevy_feathers`). `action` is called with the new value on every change, including live
 /// updates while dragging (`ValueChange::is_final == false`).
-pub fn slider<E, B, M, I>(
+pub fn slider<E, M, I>(
     label_marker: impl Component,
     range: RangeInclusive<f32>,
     step: f32,
@@ -264,9 +260,8 @@ pub fn slider<E, B, M, I>(
     action: I,
 ) -> impl Bundle
 where
-    E: EntityEvent,
-    B: Bundle,
-    I: IntoObserverSystem<E, B, M>,
+    E: EventPattern<Event: EntityEvent>,
+    I: IntoObserverSystem<E, M>,
 {
     let slider_range = SliderRange::from_range(range);
     let fill_percent = (slider_range.thumb_position(value) * 100.0).clamp(0.0, 100.0);

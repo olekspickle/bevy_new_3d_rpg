@@ -58,8 +58,8 @@ To set this up, follow the instructions in the [release announcement](https://be
 ### TODOs
 - [ ] steamworks integration
 - [ ] fullscreen effect shader demo: getting hurt by height fall?
-https://github.com/bevyengine/bevy/blob/release-0.18.0/assets/shaders/fullscreen_effect.wgsl
-https://github.com/bevyengine/bevy/blob/release-0.18.0/examples/shader_advanced/fullscreen_material.rs
+<https://github.com/bevyengine/bevy/blob/release-0.18.0/assets/shaders/fullscreen_effect.wgsl>
+<https://github.com/bevyengine/bevy/blob/release-0.18.0/examples/shader_advanced/fullscreen_material.rs>
 - [ ] spatial audio demo: boombox emitting background music
 - [ ] 2d particles demo: fireplace, step dust
 - [ ] inventory

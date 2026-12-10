@@ -28,7 +28,7 @@ pub struct CosmicSphereExtension {
 
 impl MaterialExtension for CosmicSphereExtension {
     fn fragment_shader() -> ShaderRef {
-        "shaders/cosmic_v2.wgsl".into()
+        "shaders/cosmic_v2.wesl".into()
     }
 }
 

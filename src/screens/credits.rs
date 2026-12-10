@@ -57,15 +57,16 @@ pub(crate) struct CreditsInput;
 
 impl CreditsInput {
     fn on_add(mut world: DeferredWorld, ctx: HookContext) {
-        world.commands().entity(ctx.entity).insert(actions!(
-            CreditsInput[(
-                Action::<AdjustRoll>::new(),
-                Bindings::spawn((
-                    Bidirectional::new(KeyCode::ArrowUp, KeyCode::ArrowDown),
-                    Bidirectional::new(GamepadButton::DPadUp, GamepadButton::DPadDown),
-                )),
-            )]
-        ));
+        world.commands().entity(ctx.entity).apply_scene(bsn! {
+            Actions<CreditsInput> [
+                Action<AdjustRoll>::new()
+                Bindings [
+                    {preset::bidirectional::new(KeyCode::ArrowUp, KeyCode::ArrowDown)}
+                    --
+                    {preset::bidirectional::new(GamepadButton::DPadUp, GamepadButton::DPadDown)}
+                ]
+            ]
+        });
     }
 }
 

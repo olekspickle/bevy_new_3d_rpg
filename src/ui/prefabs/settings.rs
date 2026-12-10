@@ -1,5 +1,7 @@
 use super::*;
 #[cfg(feature = "dev")]
+use crate::game::{SetInspectorEnabled, SetInspectorOwnWindow, ToggleDebugUi};
+#[cfg(feature = "dev")]
 use bevy::ui::Display as NodeDisplay;
 use bevy::ui_widgets::{ScrollArea, ValueChange};
 use bevy::window::{PresentMode, PrimaryWindow};
@@ -48,7 +50,7 @@ markers!(
 // ============================ CONTROL KNOBS OBSERVERS ============================
 
 pub fn save_settings(
-    _: On<Pointer<Click>>,
+    _: On<PointerClick>,
     mut commands: Commands,
     children_q: Query<&Children>,
     root: Query<&Children, With<SaveSettingsLabel>>,
@@ -197,8 +199,8 @@ fn update_sfx_volume_label(
 
 // ============================ OTHER BUTTON HOOKS ============================
 
-fn switch_to_tab(tab: UiTab) -> impl Fn(On<Pointer<Click>>, ResMut<ActiveTab>) + Clone {
-    move |_: On<Pointer<Click>>, mut active_tab: ResMut<ActiveTab>| {
+fn switch_to_tab(tab: UiTab) -> impl Fn(On<PointerClick>, ResMut<ActiveTab>) + Clone {
+    move |_: On<PointerClick>, mut active_tab: ResMut<ActiveTab>| {
         active_tab.0 = tab;
     }
 }
@@ -270,7 +272,7 @@ fn inspector_own_window_changed(value_change: On<ValueChange<bool>>, mut command
 }
 
 fn click_toggle_sun_cycle(
-    _: On<Pointer<Click>>,
+    _: On<PointerClick>,
     children: Query<&Children>,
     commands: Commands,
     mut settings: ResMut<Settings>,
@@ -291,7 +293,7 @@ fn click_toggle_sun_cycle(
 }
 
 fn click_toggle_settings(
-    click: On<Pointer<Click>>,
+    click: On<PointerClick>,
     mut commands: Commands,
     screen: Res<State<Screen>>,
     mut next_screen: ResMut<NextState<Screen>>,

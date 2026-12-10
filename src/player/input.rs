@@ -1,4 +1,5 @@
 use super::*;
+use crate::shared::InputSettings;
 use bevy::ecs::{lifecycle::HookContext, world::DeferredWorld};
 use bevy_enhanced_input::prelude::Press;
 
@@ -40,92 +41,106 @@ impl PlayerInput {
     /// stick around as fixed fallback bindings alongside whatever the player
     /// configured for keyboard/mouse.
     fn on_add(mut world: DeferredWorld, ctx: HookContext) {
-        let keys = world.resource::<Settings>().input_map.clone();
+        let InputSettings {
+            forward,
+            left,
+            backward,
+            right,
+            jump,
+            dash,
+            sprint,
+            crouch,
+            ..
+        } = world.resource::<Settings>().input_map.clone();
 
-        world.commands().entity(ctx.entity).insert((
-            actions!(PlayerInput[
-                (
-                    Action::<Movement>::new(),
-                    DeadZone::default(),
-                    Scale::splat(0.3),
-                    Bindings::spawn((
-                        Cardinal::new(keys.forward[0], keys.left[0], keys.backward[0], keys.right[0]),
-                        Cardinal::new(keys.forward[1], keys.left[1], keys.backward[1], keys.right[1]),
-                        Cardinal::new(keys.forward[2], keys.left[2], keys.backward[2], keys.right[2]),
-                        Axial::left_stick(),
-                    )),
-                ),
-                (
-                    Action::<Crouch>::new(),
-                    ActionSettings {
-                        require_reset: true,
-                        ..Default::default()
-                    },
-                    bindings![keys.crouch[0], keys.crouch[1], keys.crouch[2], GamepadButton::East],
-                ),
-                (
-                    Action::<Jump>::new(),
+        world
+            .commands()
+            .entity(ctx.entity)
+            .apply_scene(bsn! {
+                Actions<PlayerInput> [
+                    Action<Movement>::new()
+                    DeadZone
+                    ~Scale::splat(0.3)
+                    Bindings [
+                        {preset::cardinal::new(forward[0], right[0], backward[0], left[0])}
+                        --
+                        {preset::cardinal::new(forward[1], right[1], backward[1], left[1])}
+                        --
+                        {preset::cardinal::new(forward[2], right[2], backward[2], left[2])}
+                        --
+                        {preset::axial::left_stick()}
+                    ]
+                    --
+                    Action<Crouch>::new()
+                    ActionSettings { require_reset: true }
+                    Bindings [
+                        Binding({crouch[0]}) -- Binding({crouch[1]}) -- Binding({crouch[2]})
+                        --
+                        Binding(GamepadButton::East)
+                    ]
+                    --
+                    Action<Jump>::new()
                     // ahoy reads every Fire; holding would burn all air jumps in one press
-                    Press::default(),
-                    bindings![keys.jump[0], keys.jump[1], keys.jump[2], GamepadButton::South],
-                ),
-                (
-                    Action::<Sprint>::new(),
-                    bindings![keys.sprint[0], keys.sprint[1], keys.sprint[2], GamepadButton::LeftThumb],
-                ),
-                (
-                    Action::<Dash>::new(),
-                    Press::default(),
-                    bindings![keys.dash[0], keys.dash[1], keys.dash[2], GamepadButton::LeftTrigger],
-                ),
-                (
-                    Action::<ToggleRagdoll>::new(),
-                    Press::default(),
-                    bindings![KeyCode::KeyR, GamepadButton::North],
-                ),
-                (
-                    Action::<ToggleWalk>::new(),
-                    Press::default(),
-                    bindings![KeyCode::CapsLock, GamepadButton::DPadDown],
-                ),
-                (
-                    Action::<CastSpell>::new(),
-                    bindings![MouseButton::Left, GamepadButton::RightTrigger2],
-                ),
-                // (
-                //     Action::<Attack>::new(),
-                //     bindings![MouseButton::Left, GamepadButton::RightTrigger2],
-                // ),
-                // (
-                //     Action::<ZoomView>::new(),
-                //     bindings![MouseButton::Right, GamepadButton::RightTrigger2],
-                // ),
-                (
-                    Action::<RotateCamera>::new(),
-                    Bindings::spawn((
+                    Press
+                    Bindings [
+                        Binding({jump[0]}) -- Binding({jump[1]}) -- Binding({jump[2]})
+                        --
+                        Binding(GamepadButton::South)
+                    ]
+                    --
+                    Action<Sprint>::new()
+                    Bindings [
+                        Binding({sprint[0]}) -- Binding({sprint[1]}) -- Binding({sprint[2]})
+                        --
+                        Binding(GamepadButton::LeftThumb)
+                    ]
+                    --
+                    Action<Dash>::new()
+                    Press
+                    Bindings [
+                        Binding({dash[0]}) -- Binding({dash[1]}) -- Binding({dash[2]})
+                        --
+                        Binding(GamepadButton::LeftTrigger)
+                    ]
+                    --
+                    Action<ToggleRagdoll>::new()
+                    Press
+                    Bindings [Binding(KeyCode::KeyR) -- Binding(GamepadButton::North)]
+                    --
+                    Action<ToggleWalk>::new()
+                    Press
+                    Bindings [Binding(KeyCode::CapsLock) -- Binding(GamepadButton::DPadDown)]
+                    --
+                    Action<CastSpell>::new()
+                    Bindings [Binding(MouseButton::Left) -- Binding(GamepadButton::RightTrigger2)]
+                    --
+                    Action<RotateCamera>::new()
+                    Bindings [
                         // tweak mouse and right stick sensitivity in Scale::splat values
-                        Spawn((Binding::mouse_motion(), Scale::splat(0.07))),
-                        Axial::right_stick().with((Scale::splat(4.0), DeadZone::default())),
-                    )),
-                ),
-                (
-                    Action::<Escape>::new(),
-                    ActionSettings {
-                        require_reset: true,
-                        ..Default::default()
-                    },
-                    bindings![KeyCode::Escape, GamepadButton::Select],
-                )
-            ]),
-            ModalInput,
-            ContextActivity::<ModalInput>::INACTIVE,
-            ContextActivity::<PlayerInput>::ACTIVE,
-        ));
+                        Binding::mouse_motion()
+                        ~Scale::splat(0.07)
+                        --
+                        {preset::axial::new(
+                            (GamepadAxis::RightStickX, Scale::splat(4.0), DeadZone::default()),
+                            (GamepadAxis::RightStickY, Scale::splat(4.0), DeadZone::default())
+                        )}
+                    ]
+                    --
+                    Action<Escape>::new()
+                    ActionSettings { require_reset: true }
+                    Bindings [Binding(KeyCode::Escape) -- Binding(GamepadButton::Select)]
+                ]
+            })
+            .insert((
+                ModalInput,
+                ContextActivity::<ModalInput>::INACTIVE,
+                ContextActivity::<PlayerInput>::ACTIVE,
+            ));
     }
 }
 
 fn on_modal_add(
-    _: On<Add, ModalRoot>,
+    _: On<Add<ModalRoot>>,
     mut commands: Commands,
     players_q: Query<Entity, With<Player>>,
 ) {

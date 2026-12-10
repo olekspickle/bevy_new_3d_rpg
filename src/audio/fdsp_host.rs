@@ -18,7 +18,7 @@ pub fn plugin(app: &mut App) {
         .add_observer(observe_config_add);
 }
 
-fn observe_config_add(trigger: On<Add, FundspConfig>, mut commands: Commands) {
+fn observe_config_add(trigger: On<Add<FundspConfig>>, mut commands: Commands) {
     commands
         .entity(trigger.event_target())
         .insert_if_new(FundspNode);

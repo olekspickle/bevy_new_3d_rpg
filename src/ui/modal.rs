@@ -68,7 +68,7 @@ pub struct PushModal {
 pub struct PopModal(pub Entity);
 
 pub fn click_pop_modal(
-    _: On<Pointer<Click>>,
+    _: On<PointerClick>,
     mut commands: Commands,
     players_q: Query<Entity, With<Player>>,
 ) {

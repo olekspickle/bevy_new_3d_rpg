@@ -10,7 +10,7 @@ description = "Simple but comprehensive 3D game template with gamepad support"
 keywords = ["bevy", "game", "template", "devkit", "third person", "topdown", "gamedev"]
 
 [dependencies.bevy]
-version = "0.19"
+version = "0.20"
 default-features = false
 features = [
     # opinionated list without bevy_audio
@@ -27,27 +27,27 @@ features = [
 
 [dependencies]
 # bevy_fix_cursor_unlock_web = "0.3"
-bevy_asset_loader = "0.27.0"
-bevy_perf_ui = { version = "0.7", optional = true }                     # performance UI
-bevy-inspector-egui = { version = "0.37", optional = true }             # entity inspector
-bevy_skein = "0.6"                                                      # blender integration
-bevy_rand = { version = "0.15", features = ["wyrand"] }
-bevy_prng = { version = "0.15", features = ["wyrand"] }
+bevy_asset_loader = "0.28"
+bevy_perf_ui = { version = "0.8", optional = true }                     # performance UI
+bevy-inspector-egui = { version = "0.38", optional = true }             # entity inspector
+bevy_skein = "0.7"                                                      # blender integration
+bevy_rand = { version = "0.16", features = ["wyrand"] }
+bevy_prng = { version = "0.16", features = ["wyrand"] }
 
 bevy_third_person_camera = { version = "0.4", optional = true }         # 3rd person camera
-bevy_top_down_camera = { version = "0.4", optional = true }             # top down camera
+bevy_top_down_camera = { version = "0.5", optional = true }             # top down camera
 
-bevy_sprinkles = "0.3.0"                                                # 3d particles
-avian3d = { version = "0.7", default-features = false, features = ["parry-f32", "3d", "f32", "collider-from-mesh"] }
-bevy_ahoy =   { version = "0.2", default-features = false }             # character controller
-bevy_enhanced_input = { version = "0.26", features = ["serialize"] }    # keyboard/gamepad input
+bevy_sprinkles = "0.4"                                                # 3d particles
+avian3d = { version = "0.8", default-features = false, features = ["parry-f32", "3d", "collider-from-mesh"] }
+bevy_ahoy =   { version = "0.3", default-features = false }             # character controller
+bevy_enhanced_input = { version = "0.27", features = ["serialize"] }    # keyboard/gamepad input
 
 bevy_shuffle_bag = "0.6"                                                # deterministically random container
-bevy_seedling = { version = "0.8", features = ["hrtf"] }                # audio plugin using firewheel
-firewheel = "0.12"
+bevy_seedling = { version = "0.9", features = ["hrtf"] }                # audio plugin using firewheel
+firewheel = "0.15"
 
 # dialogue
-bevy_yarnspinner = "0.9"
+bevy_yarnspinner = "0.10"
 
 # to play with
 # bevy_open_vat
@@ -124,9 +124,9 @@ collapsible_if = "allow"           # Queries may access many components, which w
 nonstandard_macro_braces = "warn"   # Make sure macros use their standard braces, such as `[]` for `bevy_ecs::children!`.
 
 [patch.crates-io]
-bevy_seedling = { git = "https://github.com/CorvusPrudens/bevy_seedling", branch = "master" }
-bevy_perf_ui = { git = "https://github.com/olekspickle/perf_ui" }
-bevy_third_person_camera = { path = "../../Documents/rust/bevy_third_person_camera" }
+bevy_sprinkles = { git = "https://github.com/doceazedo/sprinkles", branch = "main" }
+bevy_shuffle_bag = { git = "https://github.com/olekspickle/bevy_shuffle_bag" }
+bevy_third_person_camera = { git = "https://github.com/olekspickle/bevy_third_person_camera" }
 bevy_ahoy = { git = "https://github.com/olekspickle/bevy_ahoy" }
 # bevy_ahoy = { path = "../../Documents/rust/bevy_ahoy" }
 

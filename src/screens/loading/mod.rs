@@ -19,7 +19,6 @@ pub(super) fn plugin(app: &mut App) {
 /// The game's main screen states.
 #[derive(SubStates, Debug, Hash, PartialEq, Eq, Clone, Default)]
 #[source(Screen = Screen::Loading)]
-#[states(scoped_entities)]
 pub(crate) enum LoadingScreen {
     #[default]
     Assets,

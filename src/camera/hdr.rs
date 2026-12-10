@@ -10,7 +10,7 @@ pub(super) fn plugin(app: &mut App) {
 }
 
 fn make_hdr_compatible(
-    add: On<Add, Camera>,
+    add: On<Add<Camera>>,
     mut cameras: Query<&mut Camera>,
     mut commands: Commands,
 ) {
