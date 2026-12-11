@@ -10,6 +10,11 @@ ignore = [
 [hooks]
 post = ["post-generate.rhai"]
 
+[placeholders.github_username]
+prompt = "Enter your GitHub username for the repository URL. Leave blank to skip it."
+type = "string"
+default = ""
+
 [placeholders.itch_username]
 prompt = "Enter your itch.io username. Leave blank to disable itch.io upload."
 type = "string"

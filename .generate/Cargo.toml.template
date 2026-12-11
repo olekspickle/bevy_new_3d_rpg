@@ -5,7 +5,11 @@ version = "0.1.0"
 authors = ["{{authors}}"]
 license = "MIT OR Apache-2.0"
 exclude = ["assets"]
-repository = "https://github.com/{{authors}}/{{project-name}}"
+{%- if github_username != "" %}
+repository = "https://github.com/{{github_username}}/{{project-name}}"
+{%- else %}
+# repository = "https://github.com/your-username/{{project-name}}"
+{%- endif %}
 keywords = ["bevy", "game", "third person", "topdown", "gamedev"]
 
 # used only with `packed_assets`: buckets land in <target>/<profile>/exto
