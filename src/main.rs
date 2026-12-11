@@ -34,6 +34,10 @@ fn main() {
     // Don't panic on Bevy system errors, just log them.
     app.set_error_handler(error);
 
+    // replaces the default asset source, so it must precede AssetPlugin
+    #[cfg(all(feature = "packed_assets", not(target_arch = "wasm32")))]
+    app.add_plugins(bevy_exto_assets::ExtoAssetPlugin::default().with_app_name(NAME));
+
     app.add_plugins(
         DefaultPlugins
             .set(WindowPlugin {

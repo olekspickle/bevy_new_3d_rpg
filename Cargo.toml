@@ -9,6 +9,12 @@ repository = "https://github.com/olekspickle/bevy_new_3d_rpg"
 description = "Simple but comprehensive 3D game template with gamepad support"
 keywords = ["bevy", "game", "template", "devkit", "third person", "topdown", "gamedev"]
 
+# used only with `packed_assets`: buckets land in <target>/<profile>/exto
+[package.metadata.bevy_exto_assets]
+buckets = 8
+compression = "zstd"
+compression_level = 3
+
 [dependencies.bevy]
 version = "0.20"
 default-features = false
@@ -71,11 +77,17 @@ winit = { version = "0.30", default-features = false }
 tracing = { version = "0.1", features = ["max_level_debug", "release_max_level_warn"] }
 
 
+# reads std::fs bucket files, so native only
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+bevy_exto_assets = { version = "0.1", optional = true, default-features = false, features = ["compression"] }
+
 [features]
 default = [ "dev_native", "third_person" ]
 custom_cursor  = []
 fpv = []
 top_down = ["bevy_top_down_camera"]
+# serve assets from packed zstd buckets instead of loose assets/ files
+packed_assets = ["dep:bevy_exto_assets"]
 third_person = ["bevy_third_person_camera"]
 native = [ "enhanced" ]
 web = [ "bevy/webgpu", "bevy_seedling/web_audio", "third_person" ]

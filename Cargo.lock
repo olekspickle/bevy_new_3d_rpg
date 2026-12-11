@@ -1295,6 +1295,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "bevy_exto_assets"
+version = "0.1.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "97d446fbd4cc9b25fb0538380660176b58d68b0529c7af51415b3c4e791b7921"
+dependencies = [
+ "bevy_app",
+ "bevy_asset",
+ "blake3",
+ "futures-lite",
+ "log",
+ "structured-zstd",
+ "toml_edit 0.25.21+spec-1.1.0",
+]
+
+[[package]]
 name = "bevy_extract"
 version = "0.20.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1773,6 +1788,7 @@ dependencies = [
  "bevy_ahoy",
  "bevy_asset_loader",
  "bevy_enhanced_input",
+ "bevy_exto_assets",
  "bevy_perf_ui",
  "bevy_prng",
  "bevy_rand",
@@ -7845,6 +7861,12 @@ name = "strict-num"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6637bab7722d379c8b41ba849228d680cc12d0a45ba1fa2b48f2a30577a06731"
+
+[[package]]
+name = "structured-zstd"
+version = "0.4.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5541de742174ab5d5309a27acc720e231c4194ebb4a83e3671aaeb8736caad06"
 
 [[package]]
 name = "strum"

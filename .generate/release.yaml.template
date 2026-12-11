@@ -69,9 +69,6 @@ env:
   #itch: your-itch-username/{{project-name | kebab_case}}
   {%- endif %}
 
-  # The path to the assets directory.
-  assets_path: assets
-
   # The path to the libraries directory. Useful for vendoring libraries.
   # https://github.com/TheBevyFlock/bevy_new_2d/commit/0ef708b3a182223f78c60d378709667d5edc3ad4
   libs_path: lib
@@ -194,21 +191,21 @@ jobs:
           - platform: linux
             targets: x86_64-unknown-linux-gnu
             package_ext: .zip
-            features: native,third_person
+            features: native,third_person,packed_assets
             runner: ubuntu-latest
 
           - platform: windows
             targets: x86_64-pc-windows-msvc
             binary_ext: .exe
             package_ext: .zip
-            features: native,third_person
+            features: native,third_person,packed_assets
             runner: windows-latest
 
           - platform: macos
             targets: x86_64-apple-darwin aarch64-apple-darwin
             app_suffix: .app/Contents/MacOS
             package_ext: .dmg
-            features: native,third_person
+            features: native,third_person,packed_assets
             runner: macos-latest
     runs-on: ${{ matrix.runner }}
     defaults:
@@ -317,9 +314,12 @@ jobs:
             mv tmp/binary/*'${{ matrix.binary_ext }}' '${{ env.app }}/${{ env.app_binary_name }}${{ matrix.binary_ext }}'
           fi
 
-      - name: Add assets to app (non-Web)
+      # packed_assets serves assets from exto buckets; they are deterministic, so any target's copy works
+      - name: Add packed assets to app (non-Web)
         if: ${{ env.is_platform_enabled == 'true' && matrix.platform != 'web' }}
-        run: cp -R ./'${{ env.assets_path }}' '${{ env.app }}' || true # Ignore error if assets folder does not exist
+        run: |
+          read -r first_target _ <<< '${{ matrix.targets }}'
+          cp -R target/"${first_target}"/release/exto '${{ env.app }}'
 
       - name: Add platform libraries (non-Web)
         if: ${{ env.is_platform_enabled == 'true' && matrix.platform != 'web' }}

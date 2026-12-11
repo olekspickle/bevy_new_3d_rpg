@@ -92,7 +92,7 @@ jobs:
         run: sudo apt-get update; sudo apt-get install --no-install-recommends libasound2-dev libudev-dev libwayland-dev
 
       - name: Run Clippy for third person setup
-        run: cargo clippy --locked --workspace --all-targets --profile ci --features dev_native,third_person
+        run: cargo clippy --locked --workspace --all-targets --profile ci --features dev_native,third_person,packed_assets
 
       - name: Run Clippy for top down setup
         run: cargo clippy --locked --workspace --all-targets --profile ci --features dev_native,top_down
