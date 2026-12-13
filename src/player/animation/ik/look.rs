@@ -1,7 +1,7 @@
 //! Look twist over the animated pose: the body keeps facing its movement while the spine, neck and
-//! head turn toward the camera, each bone taking a growing share so the head turns the most.
+//! head turn toward the aim ([`CharacterLook`]), each bone taking a growing share so the head
+//! turns the most.
 use super::*;
-use crate::camera::SceneCamera;
 use bevy::app::AnimationSystems;
 use bevy::ecs::system::ParamSet;
 use bevy::transform::{TransformSystems, helper::TransformHelper};
@@ -12,7 +12,7 @@ pub const MAX_TWIST: f32 = 2.0;
 
 mod knobs {
     pub const BLEND_RATE: f32 = 8.0;
-    /// Share of the twist per bone, waist to head; sums to 1 so the head faces the camera
+    /// Share of the twist per bone, waist to head; sums to 1 so the head faces the aim
     pub const WEIGHTS: [f32; 5] = [0.1, 0.15, 0.2, 0.25, 0.3];
 }
 
@@ -27,7 +27,7 @@ const CHAIN: [&str; 5] = [
 pub fn plugin(app: &mut App) {
     app.add_systems(
         PostUpdate,
-        look_at_camera
+        look_at_aim
             .after(AnimationSystems)
             .before(hand::touch_wall)
             .before(TransformSystems::Propagate)
@@ -53,15 +53,17 @@ impl LookBones {
 }
 
 /// The ragdoll removes the KCC, so `With<CharacterController>` also keeps this off it.
-fn look_at_camera(
+fn look_at_aim(
     time: Res<Time>,
-    camera: Single<&GlobalTransform, With<SceneCamera>>,
-    mut players: Query<(&GlobalTransform, &Player, &mut LookBones), With<CharacterController>>,
+    mut players: Query<
+        (&GlobalTransform, &Player, &CharacterLook, &mut LookBones),
+        With<CharacterController>,
+    >,
     mut transforms: ParamSet<(TransformHelper, Query<&mut Transform>)>,
 ) {
     let yaw = |dir: Vec3| dir.x.atan2(dir.z);
-    let look = yaw(*camera.forward());
-    for (body, Player { animation, .. }, mut bones) in &mut players {
+    for (body, Player { animation, .. }, aim, mut bones) in &mut players {
+        let look = yaw(aim.to_quat() * Vec3::NEG_Z);
         // model faces +Z
         let delta = (look - yaw(body.rotation() * Vec3::Z) + PI).rem_euclid(TAU) - PI;
         let goal = if delta.abs() > MAX_TWIST || animation.current == AnimationState::Dash {

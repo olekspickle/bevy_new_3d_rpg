@@ -1,7 +1,7 @@
 use super::spell::FacingTarget;
 use super::*;
 use bevy_ahoy::CharacterLook;
-use std::f32::consts::PI;
+use bevy_ahoy::input::AccumulatedInput;
 
 /// Falling past this height (e.g. through a hole in the level) teleports the player back
 /// to the configured spawn point instead of leaving them to fall forever.
@@ -9,6 +9,12 @@ const FALL_RESPAWN_Y: f32 = -100.0;
 
 pub fn plugin(app: &mut App) {
     app.add_systems(
+        RunFixedMainLoop,
+        aim_from_camera
+            .run_if(in_state(Screen::Gameplay))
+            .in_set(RunFixedMainLoopSystems::BeforeFixedMainLoop),
+    )
+    .add_systems(
         FixedUpdate,
         movement
             .run_if(in_state(Screen::Gameplay))
@@ -33,46 +39,45 @@ pub fn plugin(app: &mut App) {
     .add_observer(crouch_out);
 }
 
+/// [`CharacterLook`] is each player's aim; only the local one follows the camera, remote ones
+/// arrive over the network.
+fn aim_from_camera(
+    camera: Single<&Transform, With<SceneCamera>>,
+    mut looks: Query<&mut CharacterLook, With<LocalPlayer>>,
+) {
+    for mut look in &mut looks {
+        *look = CharacterLook::from_quat(camera.rotation);
+    }
+}
+
 fn movement(
     cfg: Res<Config>,
-    movement: Query<&Action<Movement>>,
-    camera: Single<&Transform, With<SceneCamera>>,
-    mut player_q: Query<
-        (&mut Transform, &mut CharacterLook, Has<FacingTarget>),
-        (With<LocalPlayer>, Without<SceneCamera>),
-    >,
+    actions: Query<(&Action<Movement>, &ActionOf<PlayerInput>)>,
+    mut player_q: Query<(&mut Transform, &CharacterLook, Has<FacingTarget>)>,
 ) {
-    for movement in movement.iter() {
-        let movement = *movement;
-
-        for (mut pos, mut look, aiming) in player_q.iter_mut() {
-            let input_dir = camera.movement_direction(*movement);
-
-            if input_dir.length_squared() > cfg.player.movement.idle_to_run_threshold {
-                // set ahoy KCC direction
-                let (yaw, pitch, _) = camera.rotation.to_euler(EulerRot::YXZ);
-                *look = CharacterLook { yaw, pitch };
-
-                if aiming {
-                    continue;
-                }
-                // rotate model
-                let rotation = Quat::from_rotation_y(input_dir.x.atan2(input_dir.z));
-                pos.rotation = pos.rotation.slerp(rotation, 0.2);
-            }
+    for (movement, owner) in &actions {
+        let Ok((mut pos, look, aiming)) = player_q.get_mut(**owner) else {
+            continue;
+        };
+        let input_dir = look.movement_direction(**movement);
+        if aiming || input_dir.length_squared() <= cfg.player.movement.idle_to_run_threshold {
+            continue;
         }
+        // rotate model
+        let rotation = Quat::from_rotation_y(input_dir.x.atan2(input_dir.z));
+        pos.rotation = pos.rotation.slerp(rotation, 0.2);
     }
 }
 
 fn handle_sprint_in(
     on: On<Fire<Sprint>>,
     cfg: Res<Config>,
-    navigate: Single<&Action<Movement>>,
+    actions: Query<(&Action<Movement>, &ActionOf<PlayerInput>)>,
     mut ahoy_q: Query<&mut CharacterController>,
 ) -> Result {
     let entity = on.context;
     // fires every frame while held; reset only happens on movement Complete, so skip idle
-    if ***navigate == Vec2::ZERO {
+    if actions.value_of(entity) == Vec2::ZERO {
         return Ok(());
     }
     if let Ok(mut ahoy) = ahoy_q.get_mut(entity)
@@ -114,19 +119,22 @@ fn toggle_walk(
 
 fn face_dash_direction(
     on: On<Start<Dash>>,
-    navigate: Single<&Action<Movement>>,
-    camera: Single<&Transform, With<SceneCamera>>,
-    mut player_q: Query<(&mut Transform, &mut CharacterLook), Without<SceneCamera>>,
+    actions: Query<(&Action<Movement>, &ActionOf<PlayerInput>)>,
+    mut player_q: Query<(&mut Transform, &CharacterLook, &mut AccumulatedInput)>,
 ) -> Result {
-    let (mut pos, mut look) = player_q.get_mut(on.context)?;
-    let input_dir = camera.movement_direction(***navigate);
+    let (mut pos, look, mut input) = player_q.get_mut(on.context)?;
+    let input_dir = look.movement_direction(actions.value_of(on.context));
     if input_dir != Vec3::ZERO {
         // snap so the roll faces where we dash
         pos.rotation = Quat::from_rotation_y(input_dir.x.atan2(input_dir.z));
     } else {
-        // without input ahoy dashes along the look, so aim it where the model (+Z) faces
-        let (yaw, _, _) = pos.rotation.to_euler(EulerRot::YXZ);
-        look.yaw = yaw + PI;
+        // without input ahoy dashes along the aim; feed it the model's facing (+Z) instead
+        let facing = pos.rotation * Vec3::Z;
+        let aim = Quat::from_rotation_y(look.yaw);
+        input.last_movement = Some(Vec2::new(
+            facing.dot(aim * Vec3::X),
+            facing.dot(aim * Vec3::NEG_Z),
+        ));
     }
     Ok(())
 }

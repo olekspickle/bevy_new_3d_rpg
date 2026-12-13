@@ -1,6 +1,8 @@
 use super::*;
 use avian3d::prelude::{Collider, RigidBody};
 use bevy::gltf::GltfMesh;
+use bevy_ahoy::CharacterLook;
+use bevy_enhanced_input::prelude::{Action, ActionOf, InputAction};
 use easy_ext::ext;
 
 /// Helper trait to spawn mesh with minimum effort
@@ -93,6 +95,25 @@ impl Transform {
         let right = forward_flat.cross(Vec3::Y).normalize_or_zero();
         let direction = (right * input.x) + (forward_flat * input.y);
         direction.normalize_or_zero()
+    }
+}
+
+#[ext(CharacterLookExt)]
+impl CharacterLook {
+    /// World-space direction of 2D movement input relative to this aim's yaw.
+    pub fn movement_direction(&self, input: Vec2) -> Vec3 {
+        Transform::from_rotation(Quat::from_rotation_y(self.yaw)).movement_direction(input)
+    }
+}
+
+#[ext(ActionQueryExt)]
+impl<A: InputAction, C: Component> Query<'_, '_, (&Action<A>, &ActionOf<C>)> {
+    /// Value of action `A` in the context on `owner`; default if it has none.
+    pub fn value_of(&self, owner: Entity) -> A::Output {
+        self.iter()
+            .find(|(_, of)| ***of == owner)
+            .map(|(action, _)| **action)
+            .unwrap_or_default()
     }
 }
 

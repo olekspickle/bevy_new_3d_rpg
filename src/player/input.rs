@@ -5,6 +5,7 @@ use bevy_enhanced_input::prelude::Press;
 
 pub fn plugin(app: &mut App) {
     app.add_input_context::<PlayerInput>()
+        .add_input_context::<LocalInput>()
         .add_observer(on_modal_add)
         .add_observer(reload_player_bindings);
 }
@@ -113,22 +114,6 @@ impl PlayerInput {
                     --
                     Action<CastSpell>::new()
                     Bindings [Binding(MouseButton::Left) -- Binding(GamepadButton::RightTrigger2)]
-                    --
-                    Action<RotateCamera>::new()
-                    Bindings [
-                        // tweak mouse and right stick sensitivity in Scale::splat values
-                        Binding::mouse_motion()
-                        ~Scale::splat(0.07)
-                        --
-                        {preset::axial::new(
-                            (GamepadAxis::RightStickX, Scale::splat(4.0), DeadZone::default()),
-                            (GamepadAxis::RightStickY, Scale::splat(4.0), DeadZone::default())
-                        )}
-                    ]
-                    --
-                    Action<Escape>::new()
-                    ActionSettings { require_reset: true }
-                    Bindings [Binding(KeyCode::Escape) -- Binding(GamepadButton::Select)]
                 ]
             })
             .insert((
@@ -136,6 +121,36 @@ impl PlayerInput {
                 ContextActivity::<ModalInput>::INACTIVE,
                 ContextActivity::<PlayerInput>::ACTIVE,
             ));
+    }
+}
+
+/// Per-frame, client-only actions (camera look, menu). Kept out of [`PlayerInput`] so a
+/// per-tick (networked) evaluation of gameplay input can't drop mouse motion between ticks.
+#[derive(Component, Default)]
+#[component(on_add = LocalInput::on_add)]
+pub(crate) struct LocalInput;
+
+impl LocalInput {
+    fn on_add(mut world: DeferredWorld, ctx: HookContext) {
+        world.commands().entity(ctx.entity).apply_scene(bsn! {
+            Actions<LocalInput> [
+                Action<RotateCamera>::new()
+                Bindings [
+                    // tweak mouse and right stick sensitivity in Scale::splat values
+                    Binding::mouse_motion()
+                    ~Scale::splat(0.07)
+                    --
+                    {preset::axial::new(
+                        (GamepadAxis::RightStickX, Scale::splat(4.0), DeadZone::default()),
+                        (GamepadAxis::RightStickY, Scale::splat(4.0), DeadZone::default())
+                    )}
+                ]
+                --
+                Action<Escape>::new()
+                ActionSettings { require_reset: true }
+                Bindings [Binding(KeyCode::Escape) -- Binding(GamepadButton::Select)]
+            ]
+        });
     }
 }
 
@@ -172,11 +187,13 @@ pub fn modal_ctx_active() -> impl Bundle {
     (
         ContextActivity::<ModalInput>::ACTIVE,
         ContextActivity::<PlayerInput>::INACTIVE,
+        ContextActivity::<LocalInput>::INACTIVE,
     )
 }
 pub fn player_ctx_active() -> impl Bundle {
     (
         ContextActivity::<ModalInput>::INACTIVE,
         ContextActivity::<PlayerInput>::ACTIVE,
+        ContextActivity::<LocalInput>::ACTIVE,
     )
 }

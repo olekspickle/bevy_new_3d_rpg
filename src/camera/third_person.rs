@@ -10,6 +10,8 @@ mod knobs {
     pub const FIRST_PERSON_RADIUS: f32 = 0.1;
     /// Radius restored when scrolling out of first person; above the switch radius
     pub const LEAVE_FIRST_PERSON_RADIUS: f32 = 0.5;
+    /// World units per scroll notch; zoom min (1.5) is one step from first person
+    pub const ZOOM_STEP: f32 = 1.5;
 }
 
 pub fn plugin(app: &mut App) {
@@ -52,6 +54,7 @@ fn add_tpv_cam(
             // aim_enabled: true,
             zoom_enabled: true,
             zoom,
+            zoom_step: knobs::ZOOM_STEP,
             offset_enabled: true,
             offset_toggle_enabled: true,
             cursor_lock_key: KeyCode::KeyL,

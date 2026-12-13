@@ -2,7 +2,8 @@ use crate::asset_loading::{AudioSources, Models};
 use crate::camera::SceneCamera;
 use crate::screens::{Escape, Screen};
 use crate::shared::{
-    AppSystems, Config, EntityExt, GameState, HitboxPreset, Settings, SettingsChanged, TransformExt,
+    ActionQueryExt, AppSystems, CharacterLookExt, Config, EntityExt, GameState, HitboxPreset,
+    Settings, SettingsChanged, TransformExt,
 };
 #[cfg(feature = "third_person")]
 use crate::third_party::ThirdPersonCameraTarget;
@@ -29,6 +30,11 @@ pub use animation::*;
 pub use control::*;
 pub use input::*;
 
+/// Turns the target entity into a player. The caller decides ownership ([`LocalPlayer`] or
+/// network components) and may preset its `Transform`; otherwise it starts at the config spawn.
+#[derive(EntityEvent)]
+pub struct SpawnPlayer(pub Entity);
+
 /// Fired on the player entity when it hits the ground after a jump/fall.
 #[derive(EntityEvent)]
 pub struct PlayerLanded(pub Entity);
@@ -46,21 +52,29 @@ pub fn plugin(app: &mut App) {
         particles::plugin,
         spell::plugin,
     ))
-    .add_systems(OnEnter(Screen::Gameplay), spawn_player)
+    .add_systems(OnEnter(Screen::Gameplay), spawn_local_player)
+    .add_observer(spawn_player)
     .add_observer(player_post_spawn);
 }
 
-pub fn spawn_player(
+fn spawn_local_player(mut commands: Commands) {
+    commands.spawn(LocalPlayer).trigger(SpawnPlayer);
+}
+
+fn spawn_player(
+    on: On<SpawnPlayer>,
     cfg: Res<Config>,
     models: Res<Models>,
     gltf_assets: Res<Assets<Gltf>>,
     #[cfg(feature = "fpv")] camera: Single<Entity, With<SceneCamera>>,
+    #[cfg(feature = "fpv")] locals: Query<(), With<LocalPlayer>>,
     mut commands: Commands,
     // DEBUG
     // mut meshes: ResMut<Assets<Mesh>>,
     // mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     let Some(gltf) = gltf_assets.get(&models.player) else {
+        error!("player model not loaded; cannot spawn player {}", on.0);
         return;
     };
 
@@ -72,12 +86,13 @@ pub fn spawn_player(
     let hitbox = Cylinder::new(radius, height + 2.0 * radius);
     let collider = Collider::from(hitbox);
 
-    let _player = commands
-        .spawn((
+    let player = on.0;
+    commands
+        .entity(player)
+        .insert_if_new(pos)
+        .insert((
             DespawnOnExit(Screen::Gameplay),
-            pos,
             Player::default(),
-            LocalPlayer,
             CharacterController {
                 crouch_height: 2.0,
                 gravity: cfg.physics.gravity,
@@ -137,13 +152,14 @@ pub fn spawn_player(
             //     Transform::from_xyz(0.0, -0.1, 0.0),
             // ));
             // DEBUG
-        })
-        .id();
+        });
 
     #[cfg(feature = "fpv")]
-    commands
-        .entity(*camera)
-        .insert(CharacterControllerCameraOf::new(_player));
+    if locals.contains(player) {
+        commands
+            .entity(*camera)
+            .insert(CharacterControllerCameraOf::new(player));
+    }
 }
 
 fn player_post_spawn(
@@ -187,7 +203,7 @@ pub struct Player {
 /// Remote (networked) players have [`Player`] without it.
 #[derive(Component, Reflect, Clone, Copy, Debug, Default)]
 #[reflect(Component)]
-#[require(PlayerInput)]
+#[require(PlayerInput, LocalInput)]
 #[cfg_attr(feature = "third_person", require(ThirdPersonCameraTarget))]
 #[cfg_attr(feature = "top_down", require(TopDownCameraTarget))]
 pub struct LocalPlayer;

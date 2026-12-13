@@ -2426,7 +2426,7 @@ dependencies = [
 [[package]]
 name = "bevy_third_person_camera"
 version = "0.4.0"
-source = "git+https://github.com/olekspickle/bevy_third_person_camera#3368ff0519217e023a4e8f0c5b900edf5828ced2"
+source = "git+https://github.com/olekspickle/bevy_third_person_camera#8cacd7905e2425feb8ec0f5b627c0e4ab7c5d88d"
 dependencies = [
  "avian3d",
  "bevy",
