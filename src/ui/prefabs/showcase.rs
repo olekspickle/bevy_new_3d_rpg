@@ -4,7 +4,7 @@
 
 use super::*;
 use crate::asset_loading::Textures;
-use crate::player::Player;
+use crate::player::LocalPlayer;
 
 markers!(ShowcasePanel);
 
@@ -108,7 +108,7 @@ pub fn toggle_ui_showcase(
     screen: Res<State<Screen>>,
     textures: Res<Textures>,
     showcase_q: Query<Entity, With<ShowcasePanel>>,
-    player: Single<Entity, With<Player>>,
+    player: Single<Entity, With<LocalPlayer>>,
     mut commands: Commands,
 ) {
     if !screen.get().is_gameplay() {

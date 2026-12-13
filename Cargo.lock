@@ -750,7 +750,7 @@ dependencies = [
 [[package]]
 name = "bevy_ahoy"
 version = "0.3.0"
-source = "git+https://github.com/olekspickle/bevy_ahoy#1e2b65eea4c5e1946b2fe61fc448eadfdfc9b377"
+source = "git+https://github.com/olekspickle/bevy_ahoy#da728df27791756b7c20ae0abdd172f97c8abab1"
 dependencies = [
  "avian3d",
  "bevy_app",

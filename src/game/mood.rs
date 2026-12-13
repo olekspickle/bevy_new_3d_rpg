@@ -1,7 +1,7 @@
 //! An abstraction for changing music of the game with playlist depending on some triggers:
 //! collisions, events, dramatic effect.
 use super::*;
-use crate::player::Player;
+use crate::player::LocalPlayer;
 use avian3d::prelude::Collisions;
 use bevy::time::common_conditions::on_timer;
 use std::{collections::HashMap, time::Duration};
@@ -89,7 +89,7 @@ fn trigger_mood_change(
     mood: Res<State<Mood>>,
     zones: Query<(Entity, &Mood)>,
     mut commands: Commands,
-    mut player: Query<Entity, With<Player>>,
+    mut player: Query<Entity, With<LocalPlayer>>,
 ) {
     let current_mood = *mood.get();
     let Ok(player) = player.single_mut() else {

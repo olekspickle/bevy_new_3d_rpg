@@ -77,6 +77,7 @@ pub fn spawn_player(
             DespawnOnExit(Screen::Gameplay),
             pos,
             Player::default(),
+            LocalPlayer,
             CharacterController {
                 crouch_height: 2.0,
                 gravity: cfg.physics.gravity,
@@ -165,7 +166,6 @@ fn player_post_spawn(
 #[derive(Component, Reflect, Clone, Debug)]
 #[reflect(Component)]
 #[require(
-    PlayerInput,
     RigidBody::Kinematic,
     Friction::default(),
     Mass(10.0),
@@ -173,8 +173,6 @@ fn player_post_spawn(
     CharacterLook::default(),
     Visibility::default() // because we add mesh as child
 )]
-#[cfg_attr(feature = "third_person", require(ThirdPersonCameraTarget))]
-#[cfg_attr(feature = "top_down", require(TopDownCameraTarget))]
 pub struct Player {
     /// Will be used in the UI and split screen
     pub id: Entity,
@@ -184,6 +182,15 @@ pub struct Player {
     /// Right-hand bone, set once the model loads; spell projectiles spawn from here.
     pub hand: Entity,
 }
+
+/// The player this client controls: owns input bindings, the camera and player UI.
+/// Remote (networked) players have [`Player`] without it.
+#[derive(Component, Reflect, Clone, Copy, Debug, Default)]
+#[reflect(Component)]
+#[require(PlayerInput)]
+#[cfg_attr(feature = "third_person", require(ThirdPersonCameraTarget))]
+#[cfg_attr(feature = "top_down", require(TopDownCameraTarget))]
+pub struct LocalPlayer;
 
 /// FIXME: hack because we spawn player entity with complex child hierarchy
 /// u32::MAX is Entity::PLACEHOLDER and using placeholder leads to issues and using option

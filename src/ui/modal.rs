@@ -8,7 +8,7 @@
 //! the same entity again. Closing a modal (popping it) despawns it for good.
 
 use super::*;
-use crate::player::{Player, modal_ctx_active, player_ctx_active};
+use crate::player::{LocalPlayer, modal_ctx_active, player_ctx_active};
 use bevy::window::{CursorOptions, PrimaryWindow};
 
 pub fn plugin(app: &mut App) {
@@ -70,7 +70,7 @@ pub struct PopModal(pub Entity);
 pub fn click_pop_modal(
     _: On<PointerClick>,
     mut commands: Commands,
-    players_q: Query<Entity, With<Player>>,
+    players_q: Query<Entity, With<LocalPlayer>>,
 ) {
     for e in players_q.iter() {
         commands.entity(e).trigger(PopModal);

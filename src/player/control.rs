@@ -39,7 +39,7 @@ fn movement(
     camera: Single<&Transform, With<SceneCamera>>,
     mut player_q: Query<
         (&mut Transform, &mut CharacterLook, Has<FacingTarget>),
-        Without<SceneCamera>,
+        (With<LocalPlayer>, Without<SceneCamera>),
     >,
 ) {
     for movement in movement.iter() {

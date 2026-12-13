@@ -1,5 +1,5 @@
 use super::*;
-use crate::player::Player;
+use crate::player::{LocalPlayer, Player};
 use avian3d::prelude::RigidBody;
 use bevy::input::mouse::AccumulatedMouseScroll;
 use bevy_ahoy::prelude::CharacterControllerCameraOf;
@@ -89,7 +89,7 @@ fn rm_tpv_cam(
 fn enter_first_person(
     camera: Single<(Entity, &Transform), (With<ThirdPersonCamera>, Without<Player>)>,
     target: Single<&Transform, (With<ThirdPersonCameraTarget>, Without<ThirdPersonCamera>)>,
-    player: Single<Entity, With<Player>>,
+    player: Single<Entity, With<LocalPlayer>>,
     mut commands: Commands,
 ) {
     let (camera, cam_transform) = *camera;
